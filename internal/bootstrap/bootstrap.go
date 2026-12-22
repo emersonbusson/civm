@@ -123,23 +123,22 @@ func buildSteps(opts Options) []Step {
 	ghVersion, _ := opts.Spec.FindTool("gh")
 	yqVersion, _ := opts.Spec.FindTool("yq")
 
+	basePackages := []string{
+		"build-essential", "curl", "wget", "jq", "git", "python3", "python3-pip", "python3-venv",
+		"ca-certificates", "gnupg", "lsb-release", "software-properties-common", "postgresql-client",
+	}
+
 	return []Step{
 		{
 			Name:        "verify_os",
-			Description: "Verify Ubuntu 24.04 LTS",
+			Description: "Verify Ubuntu 24.04 or 26.04 LTS",
 			HardFail:    true,
 			Check: func(ctx context.Context) (bool, error) {
-				out, err := opts.OSReader()
-				if err != nil {
-					return false, err
-				}
-				if strings.Contains(out, "VERSION_ID=\"24.04\"") {
-					return true, nil
-				}
-				return false, fmt.Errorf("Expected Ubuntu 24.04, got %s", firstLine(out))
+				_, err := ubuntuCodename(opts)
+				return err == nil, err
 			},
 			Apply: func(ctx context.Context) error {
-				return fmt.Errorf("verify_os is read-only. Install Ubuntu 24.04 separately.")
+				return fmt.Errorf("verify_os is read-only. Install Ubuntu 24.04 or 26.04 separately.")
 			},
 		},
 		{
@@ -158,15 +157,14 @@ func buildSteps(opts Options) []Step {
 		},
 		{
 			Name:        "apt_base_packages",
-			Description: "Install build-essential, curl, wget, jq, git, python3, ca-certificates",
-			Check:       packagesInstalled(opts, "build-essential", "curl", "wget", "jq", "git", "python3", "python3-pip", "python3-venv", "ca-certificates"),
+			Description: "Install base tools and the PostgreSQL client",
+			Check:       packagesInstalled(opts, basePackages...),
 			Apply: func(ctx context.Context) error {
 				if _, err := opts.RunFn(ctx, "apt-get", "update", "-y"); err != nil {
 					return err
 				}
-				_, err := opts.RunFn(ctx, "apt-get", "install", "-y",
-					"build-essential", "curl", "wget", "jq", "git", "python3", "python3-pip", "python3-venv", "ca-certificates",
-					"gnupg", "lsb-release", "software-properties-common")
+				args := append([]string{"install", "-y"}, basePackages...)
+				_, err := opts.RunFn(ctx, "apt-get", args...)
 				return err
 			},
 		},
@@ -466,16 +464,24 @@ func ubuntuCodename(opts Options) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if v := osReleaseValue(out, "VERSION_CODENAME"); v != "" {
-		return v, nil
+	if osReleaseValue(out, "ID") != "ubuntu" {
+		return "", fmt.Errorf("expected Ubuntu")
 	}
-	if v := osReleaseValue(out, "UBUNTU_CODENAME"); v != "" {
-		return v, nil
+	var suite string
+	switch osReleaseValue(out, "VERSION_ID") {
+	case "24.04":
+		suite = "noble"
+	case "26.04":
+		suite = "resolute"
+	default:
+		return "", fmt.Errorf("expected Ubuntu 24.04 or 26.04 LTS")
 	}
-	if osReleaseValue(out, "VERSION_ID") == "24.04" {
-		return "noble", nil
+	for _, key := range []string{"VERSION_CODENAME", "UBUNTU_CODENAME"} {
+		if value := osReleaseValue(out, key); value != "" && value != suite {
+			return "", fmt.Errorf("%s does not match the Ubuntu release", key)
+		}
 	}
-	return "", fmt.Errorf("cannot determine Ubuntu codename from /etc/os-release")
+	return suite, nil
 }
 
 func osReleaseValue(contents, key string) string {
@@ -561,13 +567,6 @@ func commandOutputTrimmed(ctx context.Context, opts Options, name string, args .
 		return "", fmt.Errorf("%s returned empty output", name)
 	}
 	return value, nil
-}
-
-func firstLine(s string) string {
-	if i := strings.Index(s, "\n"); i >= 0 {
-		return s[:i]
-	}
-	return s
 }
 
 func RenderTable(results []Result, opts Options, w io.Writer) {

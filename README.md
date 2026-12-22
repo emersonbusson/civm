@@ -36,6 +36,10 @@ go build -o ./civmctl ./cmd/civmctl
 
 The last command prints the Ubuntu 24.04 reference image versions. The image lists Go 1.27.4. Bootstrap installs Go 1.27.5 and keeps newer installations. Workflows may select their own Go version. It works without a runner registration or GitHub token. Use `./civmctl version-pins --json` for a machine-readable inventory.
 
+Bootstrap accepts Ubuntu 24.04 (Noble) and 26.04 (Resolute). It checks the Ubuntu version against the Docker repository suite and includes the PostgreSQL client for migrations. Run `civmctl bootstrap` to review planned changes before applying them.
+
+Public CI runs vet, race tests, compilation and a CLI smoke test on a standard GitHub-hosted Ubuntu runner. Pull requests use a read-only token without credentials persisted in the checkout.
+
 ## Choose a command
 
 | Question | Command | What to look for |
