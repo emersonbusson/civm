@@ -4,11 +4,13 @@
 
 Use `civmctl` to check whether a runner can accept another job, compare installed tools with an Ubuntu runner image and diagnose disk pressure. You can inspect a machine before registering a runner or changing any services.
 
+[Documentation](https://emersonbusson.github.io/civm/) · [Quick start](#try-it-locally) · [Command reference](#choose-a-command)
+
 ## Terminal walkthrough
 
-[Watch the 1080p walkthrough in your browser · 1 min 28 s](https://emersonbusson.github.io/civm/)
+https://github.com/user-attachments/assets/14c6e1a5-5d3a-4826-a3ee-a01e3d4427c9
 
-[![Watch the full video. This 22-second preview shows diagnostic checks and a cleanup preview.](assets/civm.gif)](https://emersonbusson.github.io/civm/)
+[Open the chaptered player · 1080p · 1 min 28 s](https://emersonbusson.github.io/civm/#walkthrough)
 
 Real command output from a WSL2 demonstration session, replayed with English captions. The examples use `jq` to select JSON fields.
 
