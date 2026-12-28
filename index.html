@@ -1,29 +1,103 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" id="top">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-<title>CIVM · Terminal walkthrough</title>
-<link rel="stylesheet" href="player.css">
-<script src="player.js" defer></script>
+<title>CIVM Docs · Linux runner guide</title>
+<meta name="description" content="Build civmctl on Linux, check GitHub Actions runner capacity and diagnose a refused job. Includes a video and CLI examples.">
+<link rel="stylesheet" href="player.css?v=docs1">
+<script src="player.js?v=docs1" defer></script>
 </head>
 <body>
-<main>
-<header><span>CIVM <small>/ CLI</small></span><a href="https://github.com/emersonbusson/civm">View on GitHub ↗</a></header>
-<div class="title"><h1>Terminal walkthrough</h1><span>1080p · 01:28</span></div>
+<a href="#guide" class="skip">Skip to guide</a>
+<header>
+  <div class="shell bar">
+    <a class="brand" href="#top"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="7" fill="currentColor"/><path d="m7 10 6 6-6 6m9 0h9" stroke="#081312" stroke-width="2.8" fill="none"/></svg>CIVM <span>Docs</span></a>
+    <a class="repo" href="https://github.com/emersonbusson/civm">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="shell layout">
+  <aside>
+    <nav aria-label="Guide" class="guide">
+      <strong>Linux CLI</strong>
+      <a href="#guide">Overview</a>
+      <a href="#start">Quick start</a>
+      <a href="#walkthrough">Walkthrough</a>
+      <a href="#capacity">Runner capacity</a>
+      <a href="#commands">Commands</a>
+      <a href="#cleanup">Cleanup preview</a>
+    </nav>
+  </aside>
+  <main id="guide">
+    <div class="intro">
+      <div class="eyebrow">GitHub Actions <span>/</span> Self-hosted runners</div>
+      <h1>Check a Linux runner</h1>
+      <p>Use <code>civmctl</code> to see whether a runner can take the next job, find missing tools and check disk space before you clean up.</p>
+      <div class="links"><a class="primary" href="#start">Get started <span aria-hidden="true">↓</span></a><a class="secondary" href="#walkthrough"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M3 1v14l11-7z"/></svg>Watch demo <span>1:28</span></a></div>
+    </div>
+    <section id="start">
+      <h2>Quick start</h2>
+      <p>On Linux, install Git and Go 1.27.5 or later. Build the CLI and list the tool versions for the Ubuntu 24.04 reference image.</p>
+      <div class="terminal">
+        <div class="rail"><span>Shell</span><button hidden type="button" class="copy">Copy</button></div>
+        <pre tabindex="0"><code><b>git</b> clone https://github.com/emersonbusson/civm.git
+<b>cd</b> civm
+<b>go</b> build -o ./civmctl ./cmd/civmctl
+<b>./civmctl</b> --help
+<b>./civmctl</b> version-pins</code></pre>
+      </div>
+      <p class="note">These commands work without a token or runner registration. Add <code>--json</code> to <code>version-pins</code> for a machine-readable list.</p>
+    </section>
+    <section id="walkthrough">
+      <div class="row"><h2>Terminal walkthrough</h2><span>1080p · 1:28</span></div>
+      <p>Follow a real session with English captions. Select a chapter to jump straight to a check.</p>
 <video controls playsinline preload="metadata" width="1920" height="1080" aria-label="CIVM terminal demonstration with English captions" src="civm-1080p.mp4">
 Your browser needs H.264 playback support.
 </video>
-<nav aria-label="Chapters" hidden>
+<nav class="chapters" aria-label="Chapters" hidden>
 <button data-start="0"><time>00:00</time>CLI and versions</button>
 <button data-start="22"><time>00:22</time>Runner capacity</button>
 <button data-start="44"><time>00:44</time>Memory and Compose</button>
 <button data-start="66"><time>01:06</time>Cleanup preview</button>
 </nav>
-<p>Silent recording with English captions. Use the player controls to play, seek or enter full screen.</p>
-</main>
+    </section>
+    <section id="capacity">
+      <h2>Can this runner take another job?</h2>
+      <p>Run this check on the Linux machine that hosts the runner. If the workspace is on another filesystem, pass its mount point with <code>--path</code>.</p>
+      <div class="terminal">
+        <div class="rail"><span>Shell</span><button hidden type="button" class="copy">Copy</button></div>
+        <pre tabindex="0"><code><b>./civmctl</b> capacity --json</code></pre>
+      </div>
+      <p>Check <code>accepting_jobs</code> first. A value of <code>false</code> returns exit code <code>1</code>. Read <code>reason</code> before scheduling more work. Even an idle runner can refuse a job.</p>
+      <dl>
+        <dt>Disk usage</dt><dd>Compare <code>disk_used_pct</code> and <code>disk_free_gb</code> for the path under test. Inspect large directories with <code>disk-audit</code>.</dd>
+        <dt>Worker activity</dt><dd>Compare <code>runner_workers</code> with <code>runner_services</code>. If the account cannot inspect services, verify their state on the runner before relying on the count.</dd>
+      </dl>
+    </section>
+    <section id="commands">
+      <h2>Command reference</h2>
+      <p>Run these examples from the directory where you built the CLI. Some checks need local services and permission to inspect them.</p>
+      <dl class="commands">
+        <dt><code>./civmctl parity</code></dt><dd>Compare installed tools with the reference image.</dd>
+        <dt><code>./civmctl health --json</code></dt><dd>Find failing runner checks in structured output.</dd>
+        <dt><code>./civmctl metrics dump --stdout</code></dt><dd>Read a snapshot of the runner metrics in the terminal.</dd>
+        <dt><code>./civmctl disk-audit</code></dt><dd>Find where the runner is using storage.</dd>
+        <dt><code>./civmctl ci-guard --repo-root . --mode report</code></dt><dd>Inspect the current repository for CI conflicts such as fixed Compose container names. Replace the dot to check another checkout.</dd>
+      </dl>
+    </section>
+    <section id="cleanup">
+      <h2>Preview cleanup</h2>
+      <div class="terminal">
+        <div class="rail"><span>Shell</span><button hidden type="button" class="copy">Copy</button></div>
+        <pre tabindex="0"><code><b>./civmctl</b> cleanup --dry-run</code></pre>
+      </div>
+      <p>Review every path in the preview. <code>--execute</code> can delete files. Keep development checkouts outside the cleanup scope and use a disposable runner for the first trial.</p>
+    </section>
+    <footer><a href="https://github.com/emersonbusson/civm/blob/main/LICENSE">MIT license</a><a href="#top">Back to top ↑</a></footer>
+  </main>
+</div>
 </body>
 </html>
