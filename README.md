@@ -6,7 +6,9 @@ Use `civmctl` to check whether a runner can accept another job, compare installe
 
 ## Terminal walkthrough
 
-[Watch or download the 1080p video · 1 min 28 s](https://github.com/emersonbusson/civm/releases/download/cli-demo-2026-12/civm-1080p.mp4)
+[Watch the 1080p walkthrough in your browser · 1 min 28 s](https://emersonbusson.github.io/civm/)
+
+[![Watch the full video. This 22-second preview shows diagnostic checks and a cleanup preview.](assets/civm.gif)](https://emersonbusson.github.io/civm/)
 
 Real command output from a WSL2 demonstration session, replayed with English captions. The examples use `jq` to select JSON fields.
 
@@ -16,13 +18,6 @@ Real command output from a WSL2 demonstration session, replayed with English cap
 | 00:22 | Compare installed tools and check whether another job can start. |
 | 00:44 | Read memory metrics and diagnose a Compose naming conflict. |
 | 01:06 | Inspect cleanup flags and preview the actions without removing files. |
-
-<details>
-<summary>Watch the 22-second preview</summary>
-
-![CIVM terminal walkthrough showing diagnostic checks and a cleanup preview](assets/civm.gif)
-
-</details>
 
 ## Try it locally
 
