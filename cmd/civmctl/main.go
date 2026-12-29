@@ -7,6 +7,8 @@ import (
 	"strings"
 )
 
+const version = "1.0.2"
+
 const exitUsage = 64
 
 const (
@@ -105,7 +107,7 @@ func main() {
 		printHelp()
 		os.Exit(0)
 	case "-v", "--version":
-		fmt.Println("civmctl dev (source build)")
+		fmt.Println("civmctl", version)
 		os.Exit(0)
 	default:
 		fmt.Fprintf(os.Stderr, "unknown command: %s\n\n", cmd)

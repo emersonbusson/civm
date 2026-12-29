@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
+    tags: ['v[1-9]*']
     branches: [main]
   workflow_dispatch:
 
@@ -30,3 +31,12 @@ jobs:
       - run: go test -race -count=1 ./...
       - run: go build -o "$RUNNER_TEMP/civmctl" ./cmd/civmctl
       - run: '"$RUNNER_TEMP/civmctl" version-pins'
+
+      - run: bash scripts/release-test.sh
+
+  release:
+    needs: verify
+    if: github.repository == 'emersonbusson/civm' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.ref_type == 'tag'))
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-packaging.yml

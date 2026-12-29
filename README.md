@@ -70,3 +70,15 @@ This source distribution contains the Linux CLI and its Go packages. A Windows h
 ## License
 
 [MIT](LICENSE)
+
+## Public releases
+
+The first planned public software release is `v1.0.2`. The demo video has its own tag.
+Change the version in `cmd/civmctl/main.go` for a new release.
+After CI passes on the current tip of `main`, GitHub Actions publishes the
+[Linux amd64 archive and SHA256SUMS](https://github.com/emersonbusson/civm/releases).
+Download both files into an empty directory and run `sha256sum -c SHA256SUMS`
+before extracting the archive. The executable is `civmctl`.
+
+To retry, run the CI workflow on `main`. An existing release is left intact.
+A pushed version tag must match the source version and the current main commit.
